@@ -59,6 +59,7 @@ public class GradesWindow extends JFrame {
         panel.add(scrollPane, BorderLayout.CENTER);
 
         panel.add(createFormPanel(), BorderLayout.SOUTH);
+        showAverage();
 
         setVisible(true);
     }
@@ -159,13 +160,16 @@ public class GradesWindow extends JFrame {
         subjectField.setText("");
         gradeField.setText("");
         subjectField.requestFocus();
+        showAverage();
     }
 
     /**
      * Borra la fila seleccionada. Si no hay ninguna, avisa al usuario.
      */
     private void deleteGrade() {
-        if (!table.removeSelectedRow()) {
+        if (table.removeSelectedRow()) {
+            showAverage();
+        } else {
             JOptionPane.showMessageDialog(this, "Selecciona una fila para borrar.", "Sin selecci\u00F3n",
                     JOptionPane.WARNING_MESSAGE);
         }
