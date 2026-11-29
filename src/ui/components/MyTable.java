@@ -84,6 +84,23 @@ public class MyTable extends JTable {
         return true;
     }
 
+    /**
+     * Calcula el promedio de la columna de notas (columna 1).
+     *
+     * @return el promedio, o 0 si la tabla esta vacia (evita dividir entre cero).
+     */
+    public double getAverage() {
+        int rows = getRowCount();
+        if (rows == 0) {
+            return 0;
+        }
+        double sum = 0;
+        for (int i = 0; i < rows; i++) {
+            sum += ((Number) getValueAt(i, 1)).doubleValue();
+        }
+        return sum / rows;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();

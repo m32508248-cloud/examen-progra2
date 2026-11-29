@@ -3,9 +3,11 @@ package windows;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
@@ -19,6 +21,7 @@ public class GradesWindow extends JFrame {
     private MyTable table;
     private MyTextField subjectField;
     private MyTextField gradeField;
+    private JLabel averageLabel;
 
     public GradesWindow() {
         setTitle("Grades Window");
@@ -65,6 +68,16 @@ public class GradesWindow extends JFrame {
         deleteButton.setPreferredSize(new Dimension(100, 30));
         deleteButton.addActionListener(event -> deleteGrade());
         formPanel.add(deleteButton);
+
+        MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
+        averageButton.setPreferredSize(new Dimension(100, 30));
+        averageButton.addActionListener(event -> showAverage());
+        formPanel.add(averageButton);
+
+        averageLabel = new JLabel("Promedio: -");
+        averageLabel.setForeground(baseTheme.textOverColor());
+        averageLabel.setFont(baseTheme.font(Font.BOLD, 14));
+        formPanel.add(averageLabel);
 
         panel.add(formPanel, BorderLayout.SOUTH);
 
@@ -114,6 +127,18 @@ public class GradesWindow extends JFrame {
             JOptionPane.showMessageDialog(this, "Selecciona una fila para borrar.", "Sin selecci\u00F3n",
                     JOptionPane.WARNING_MESSAGE);
         }
+    }
+
+    /**
+     * Muestra en el label el promedio con dos decimales, o un aviso si la tabla
+     * esta vacia.
+     */
+    private void showAverage() {
+        if (table.getRowCount() == 0) {
+            averageLabel.setText("No hay notas");
+            return;
+        }
+        averageLabel.setText("Promedio: " + String.format("%.2f", table.getAverage()));
     }
 
     private void showError(String message) {
