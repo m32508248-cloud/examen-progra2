@@ -70,6 +70,20 @@ public class MyTable extends JTable {
         model.addRow(row);
     }
 
+    /**
+     * Elimina la fila seleccionada.
+     *
+     * @return true si borro una fila, false si no habia seleccion.
+     */
+    public boolean removeSelectedRow() {
+        int selectedRow = getSelectedRow();
+        if (selectedRow == -1) {
+            return false;
+        }
+        model.removeRow(convertRowIndexToModel(selectedRow));
+        return true;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();

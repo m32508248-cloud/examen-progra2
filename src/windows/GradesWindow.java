@@ -61,6 +61,11 @@ public class GradesWindow extends JFrame {
         addButton.addActionListener(event -> addGrade());
         formPanel.add(addButton);
 
+        MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
+        deleteButton.setPreferredSize(new Dimension(100, 30));
+        deleteButton.addActionListener(event -> deleteGrade());
+        formPanel.add(deleteButton);
+
         panel.add(formPanel, BorderLayout.SOUTH);
 
         setVisible(true);
@@ -99,6 +104,16 @@ public class GradesWindow extends JFrame {
         subjectField.setText("");
         gradeField.setText("");
         subjectField.requestFocus();
+    }
+
+    /**
+     * Borra la fila seleccionada. Si no hay ninguna, avisa al usuario.
+     */
+    private void deleteGrade() {
+        if (!table.removeSelectedRow()) {
+            JOptionPane.showMessageDialog(this, "Selecciona una fila para borrar.", "Sin selecci\u00F3n",
+                    JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private void showError(String message) {
