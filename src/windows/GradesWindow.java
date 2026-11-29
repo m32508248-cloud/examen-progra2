@@ -4,6 +4,10 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -18,6 +22,11 @@ import ui.themes.BaseTheme;
 import ui.components.MyTable;
 
 public class GradesWindow extends JFrame {
+    private static final Dimension BUTTON_SIZE = new Dimension(100, 30);
+    private static final Dimension FIELD_SIZE = new Dimension(160, 30);
+    private static final Dimension FIELD_MIN_SIZE = new Dimension(80, 30);
+
+    private BaseTheme baseTheme;
     private MyTable table;
     private MyTextField subjectField;
     private MyTextField gradeField;
@@ -29,7 +38,7 @@ public class GradesWindow extends JFrame {
         setSize(920, 640);
         setMinimumSize(new Dimension(520, 620));
 
-        BaseTheme baseTheme = new BaseTheme();
+        baseTheme = new BaseTheme();
         getContentPane().setBackground(baseTheme.primaryBase());
 
         MyPanel panel = new MyPanel(baseTheme, 10, new BorderLayout(0, 15));
@@ -49,39 +58,72 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
-        // formulario para agregar notas
-        MyPanel formPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 10, 10));
+        panel.add(createFormPanel(), BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    /**
+     * Crea el panel inferior: arriba los campos y el boton Agregar; abajo los
+     * botones Borrar y Promedio con el resultado. Los campos se estiran al
+     * cambiar el tamano de la ventana.
+     */
+    private MyPanel createFormPanel() {
+        MyPanel formPanel = new MyPanel(baseTheme, 10, new GridBagLayout());
         formPanel.setBorderColor(null);
 
-        subjectField = new MyTextField("Materia", baseTheme);
-        formPanel.add(subjectField);
+        subjectField = createField("Materia");
+        gradeField = createField("Nota");
+        MyButton addButton = createButton("Agregar", event -> addGrade());
 
-        gradeField = new MyTextField("Nota", baseTheme);
-        formPanel.add(gradeField);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.insets = new Insets(5, 5, 5, 5);
+        constraints.fill = GridBagConstraints.HORIZONTAL;
 
-        MyButton addButton = new MyButton("Agregar", baseTheme, 10);
-        addButton.setPreferredSize(new Dimension(100, 30));
-        addButton.addActionListener(event -> addGrade());
-        formPanel.add(addButton);
+        constraints.gridy = 0;
+        constraints.gridx = 0;
+        constraints.weightx = 2;
+        formPanel.add(subjectField, constraints);
 
-        MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
-        deleteButton.setPreferredSize(new Dimension(100, 30));
-        deleteButton.addActionListener(event -> deleteGrade());
-        formPanel.add(deleteButton);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        formPanel.add(gradeField, constraints);
 
-        MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
-        averageButton.setPreferredSize(new Dimension(100, 30));
-        averageButton.addActionListener(event -> showAverage());
-        formPanel.add(averageButton);
+        constraints.gridx = 2;
+        constraints.weightx = 0;
+        formPanel.add(addButton, constraints);
+
+        MyPanel actionsPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.LEFT, 5, 0));
+        actionsPanel.setBorderColor(null);
+        actionsPanel.add(createButton("Borrar", event -> deleteGrade()));
+        actionsPanel.add(createButton("Promedio", event -> showAverage()));
 
         averageLabel = new JLabel("Promedio: -");
         averageLabel.setForeground(baseTheme.textOverColor());
         averageLabel.setFont(baseTheme.font(Font.BOLD, 14));
-        formPanel.add(averageLabel);
+        actionsPanel.add(averageLabel);
 
-        panel.add(formPanel, BorderLayout.SOUTH);
+        constraints.gridy = 1;
+        constraints.gridx = 0;
+        constraints.gridwidth = 3;
+        constraints.weightx = 1;
+        formPanel.add(actionsPanel, constraints);
 
-        setVisible(true);
+        return formPanel;
+    }
+
+    private MyTextField createField(String placeholder) {
+        MyTextField field = new MyTextField(placeholder, baseTheme);
+        field.setPreferredSize(FIELD_SIZE);
+        field.setMinimumSize(FIELD_MIN_SIZE);
+        return field;
+    }
+
+    private MyButton createButton(String text, ActionListener listener) {
+        MyButton button = new MyButton(text, baseTheme, 10);
+        button.setPreferredSize(BUTTON_SIZE);
+        button.addActionListener(listener);
+        return button;
     }
 
     /**
